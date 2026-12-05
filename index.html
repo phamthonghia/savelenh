@@ -5,21 +5,147 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>savelenh</title>
   <style>
-    body { font-family: sans-serif; background: #111317; color: #f1f5f9; margin: 0; padding: 16px; }
-    input, textarea, button { width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 10px; border-radius: 8px; border: 1px solid #2a303c; background: #1a1f29; color: #fff; }
-    textarea { min-height: 70px; font-family: monospace; }
-    button { background: #2563eb; border: none; font-weight: 600; cursor: pointer; }
+    :root {
+      --bg: #0f1217;
+      --card: #181d26;
+      --card-2: #0c0f14;
+      --border: #2a3241;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --pin: #d97706;
+      --danger: #dc2626;
+      --ok: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px 16px 72px;
+    }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    input, textarea, button {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+    }
+    textarea {
+      min-height: 76px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      resize: vertical;
+    }
+    button {
+      background: var(--primary);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:active { opacity: 0.85; }
     .row { display: flex; gap: 8px; }
-    .card { background: #1a1f29; border: 1px solid #2a303c; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    pre { background: #0d1015; padding: 10px; border-radius: 6px; overflow-x: auto; font-family: monospace; margin: 8px 0; cursor: pointer; white-space: pre-wrap; word-break: break-word; }
-    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 16px; border-radius: 8px; display: none; }
+    .row > button { flex: 1; }
+    .tags-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tag-chip {
+      width: auto;
+      margin: 0;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tag-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .card.pinned {
+      border-color: var(--pin);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-pin {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(217, 119, 6, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(217, 119, 6, 0.5);
+      white-space: nowrap;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .mini-tag {
+      font-size: 11px;
+      color: #93c5fd;
+      background: rgba(37, 99, 235, 0.15);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    pre {
+      background: var(--card-2);
+      border: 1px solid #1f2530;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      margin: 8px 0 10px;
+      cursor: pointer;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .btn-pin { background: var(--pin); }
+    .btn-del { background: var(--danger); }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ok);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      display: none;
+      z-index: 99;
+      font-size: 13px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
   <h2>savelenh</h2>
   <input id="title" placeholder="Tên lệnh (vd: Git status)" />
+  <input id="tags" placeholder="Tag, phân cách dấu phẩy (vd: git, termux)" />
   <textarea id="cmd" placeholder="Nội dung lệnh hoặc code..."></textarea>
-  <button onclick="addCmd()">Lưu lệnh</button>
+  <button onclick="addCmd()">Lưu lệnh vào máy</button>
 
   <div class="row">
     <button onclick="exportJson()">Sao lưu (.json)</button>
@@ -27,13 +153,21 @@
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)" />
   </div>
 
-  <input id="search" placeholder="Tìm kiếm lệnh..." oninput="render()" />
+  <input id="search" placeholder="Tìm kiếm tên, lệnh hoặc tag..." oninput="render()" />
+  <div id="tagsBar" class="tags-bar"></div>
   <div id="list"></div>
   <div id="toast" class="toast">Đã sao chép lệnh!</div>
 
   <script>
-    const KEY = "savelenh_items_v1";
-    let items = JSON.parse(localStorage.getItem(KEY) || "[]");
+    const KEY = "savelenh_items_v2";
+    let activeTag = "ALL";
+    let items = JSON.parse(localStorage.getItem(KEY) || "[]").map(x => ({
+      id: x.id || Date.now() + Math.random(),
+      title: String(x.title || ""),
+      cmd: String(x.cmd || ""),
+      tags: Array.isArray(x.tags) ? x.tags : [],
+      pinned: Boolean(x.pinned)
+    }));
 
     function save() {
       localStorage.setItem(KEY, JSON.stringify(items));
@@ -43,7 +177,17 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 1500);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 1600);
+    }
+
+    function parseTags(raw) {
+      return [...new Set(
+        String(raw || "")
+          .split(",")
+          .map(s => s.trim().toLowerCase().replace(/^#+/, ""))
+          .filter(Boolean)
+      )];
     }
 
     function fallbackCopy(text) {
@@ -94,12 +238,30 @@
 
     function addCmd() {
       const title = document.getElementById("title").value.trim();
+      const tags = parseTags(document.getElementById("tags").value);
       const cmd = document.getElementById("cmd").value.trim();
-      if (!title || !cmd) return;
-      items.unshift({ id: Date.now(), title, cmd });
+      if (!title || !cmd) {
+        showToast("Nhập đủ tên lệnh và nội dung!");
+        return;
+      }
+      items.unshift({
+        id: Date.now(),
+        title,
+        cmd,
+        tags,
+        pinned: false
+      });
       save();
       document.getElementById("title").value = "";
+      document.getElementById("tags").value = "";
       document.getElementById("cmd").value = "";
+      render();
+      showToast("Đã lưu lệnh vào máy!");
+    }
+
+    function togglePin(id) {
+      items = items.map(x => x.id === id ? { ...x, pinned: !x.pinned } : x);
+      save();
       render();
     }
 
@@ -107,16 +269,21 @@
       items = items.filter(x => x.id !== id);
       save();
       render();
+      showToast("Đã xóa lệnh!");
     }
 
     function exportJson() {
+      const stamp = new Date().toISOString().slice(0, 10);
       const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "savelenh-backup.json";
+      a.href = url;
+      a.download = `savelenh-backup-${stamp}.json`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(a.href);
-      showToast("Đã xuất file sao lưu!");
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Đã xuất file sao lưu local!");
     }
 
     function importJson(e) {
@@ -126,32 +293,92 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed)) {
-            items = [...parsed, ...items];
-            save();
-            render();
-            showToast("Đã khôi phục dữ liệu!");
+          if (!Array.isArray(parsed)) {
+            showToast("File JSON không đúng định dạng!");
+            return;
           }
+          const existingKeys = new Set(items.map(x => `${x.title}::${x.cmd}`));
+          let added = 0;
+          const merged = [...items];
+          for (const raw of parsed) {
+            if (!raw || !raw.title || !raw.cmd) continue;
+            const norm = {
+              id: Date.now() + Math.random(),
+              title: String(raw.title).trim(),
+              cmd: String(raw.cmd).trim(),
+              tags: parseTags(Array.isArray(raw.tags) ? raw.tags.join(",") : ""),
+              pinned: Boolean(raw.pinned)
+            };
+            const sig = `${norm.title}::${norm.cmd}`;
+            if (!existingKeys.has(sig)) {
+              existingKeys.add(sig);
+              merged.push(norm);
+              added++;
+            }
+          }
+          items = merged;
+          save();
+          render();
+          showToast(`Đã khôi phục ${added} lệnh mới!`);
         } catch {
           showToast("File JSON không hợp lệ!");
         }
+        e.target.value = "";
       };
       reader.readAsText(file);
     }
 
+    function renderTagsBar() {
+      const allTags = [...new Set(items.flatMap(x => x.tags || []))].sort();
+      if (activeTag !== "ALL" && !allTags.includes(activeTag)) {
+        activeTag = "ALL";
+      }
+      const bar = document.getElementById("tagsBar");
+      const chips = ["ALL", ...allTags];
+      bar.innerHTML = chips.map(tag => {
+        const label = tag === "ALL" ? `Tất cả (${items.length})` : `#${escapeHtml(tag)}`;
+        const cls = activeTag === tag ? "tag-chip active" : "tag-chip";
+        return `<button type="button" class="${cls}" data-tag="${escapeHtml(tag)}">${label}</button>`;
+      }).join("");
+
+      bar.querySelectorAll(".tag-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTag = btn.getAttribute("data-tag");
+          render();
+        });
+      });
+    }
+
     function render() {
-      const q = document.getElementById("search").value.toLowerCase();
-      const filtered = items.filter(x =>
-        x.title.toLowerCase().includes(q) || x.cmd.toLowerCase().includes(q)
-      );
+      renderTagsBar();
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const sorted = [...items].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.id - a.id);
+      const filtered = sorted.filter(x => {
+        const matchTag = activeTag === "ALL" || (x.tags || []).includes(activeTag);
+        const matchQuery = !q ||
+          x.title.toLowerCase().includes(q) ||
+          x.cmd.toLowerCase().includes(q) ||
+          (x.tags || []).some(t => t.includes(q));
+        return matchTag && matchQuery;
+      });
+
       const listEl = document.getElementById("list");
       listEl.innerHTML = filtered.map((x, idx) => `
-        <div class="card">
-          <strong>${escapeHtml(x.title)}</strong>
+        <div class="card ${x.pinned ? "pinned" : ""}">
+          <div class="card-top">
+            <strong>${escapeHtml(x.title)}</strong>
+            ${x.pinned ? `<span class="badge-pin">📌 Đã ghim</span>` : ""}
+          </div>
+          ${(x.tags && x.tags.length) ? `
+            <div class="card-tags">
+              ${x.tags.map(t => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join("")}
+            </div>
+          ` : ""}
           <pre class="copy-target" data-idx="${idx}">${escapeHtml(x.cmd)}</pre>
           <div class="row">
             <button class="copy-btn" data-idx="${idx}">Chép nhanh</button>
-            <button onclick="delCmd(${x.id})" style="background:#dc2626">Xóa</button>
+            <button class="btn-pin" onclick="togglePin(${x.id})">${x.pinned ? "Bỏ ghim" : "Ghim"}</button>
+            <button class="btn-del" onclick="delCmd(${x.id})">Xóa</button>
           </div>
         </div>
       `).join("");
