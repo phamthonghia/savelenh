@@ -6,80 +6,120 @@
   <title>savelenh</title>
   <style>
     :root {
-      --bg: #0f1217;
-      --card: #181d26;
-      --card-2: #0c0f14;
-      --border: #2a3241;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #2563eb;
-      --pin: #d97706;
-      --danger: #dc2626;
-      --ok: #16a34a;
+      --bg-top: #fff7fa;
+      --bg-bot: #ffe9f1;
+      --card: #ffffff;
+      --code-bg: #fff0f6;
+      --border: #f8c8dc;
+      --text-title: #be185d;
+      --text-body: #1e293b;
+      --text-code: #0f766e;
+      --text-muted: #9d174d;
+      --pink: #ec4899;
+      --purple: #8b5cf6;
+      --teal: #0d9488;
+      --amber: #ea580c;
+      --red: #e11d48;
+      --green: #16a34a;
     }
     * { box-sizing: border-box; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      min-height: 100vh;
+      color: var(--text-body);
       margin: 0;
-      padding: 16px 16px 72px;
+      padding: 16px 16px 76px;
     }
-    h2 { margin: 0 0 12px; font-size: 20px; }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #db2777, #7c3aed, #0d9488);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
     input, textarea, button {
       width: 100%;
       margin-bottom: 10px;
       padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
       background: var(--card);
-      color: var(--text);
+      color: var(--text-body);
       font-size: 14px;
+    }
+    input::placeholder, textarea::placeholder {
+      color: #b46989;
     }
     textarea {
       min-height: 76px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--purple);
+      font-weight: 500;
       resize: vertical;
     }
     button {
-      background: var(--primary);
+      background: linear-gradient(135deg, #ec4899, #db2777);
       border: none;
-      font-weight: 600;
+      color: #ffffff;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.18);
     }
-    button:active { opacity: 0.85; }
-    .row { display: flex; gap: 8px; }
-    .row > button { flex: 1; }
+    button:active {
+      transform: scale(0.99);
+      opacity: 0.92;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    .row > button {
+      flex: 1;
+    }
+    .btn-backup {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      box-shadow: 0 3px 10px rgba(109, 40, 217, 0.16);
+    }
+    .btn-restore {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.16);
+    }
     .tags-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .tag-chip {
       width: auto;
       margin: 0;
-      padding: 6px 10px;
+      padding: 6px 11px;
       font-size: 12px;
       border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+      box-shadow: none;
     }
     .tag-chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
+      background: linear-gradient(135deg, #f43f5e, #9333ea);
+      border-color: transparent;
+      color: #ffffff;
     }
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
+      box-shadow: 0 4px 14px rgba(244, 114, 182, 0.1);
     }
     .card.pinned {
-      border-color: var(--pin);
+      border-color: #f59e0b;
+      background: #fffdf7;
     }
     .card-top {
       display: flex;
@@ -87,56 +127,78 @@
       align-items: center;
       gap: 8px;
     }
+    .cmd-title {
+      color: var(--text-title);
+      font-size: 15px;
+      font-weight: 800;
+    }
     .badge-pin {
       font-size: 11px;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(217, 119, 6, 0.2);
-      color: #fbbf24;
-      border: 1px solid rgba(217, 119, 6, 0.5);
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      font-weight: 700;
       white-space: nowrap;
     }
     .card-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 7px;
     }
     .mini-tag {
       font-size: 11px;
-      color: #93c5fd;
-      background: rgba(37, 99, 235, 0.15);
+      font-weight: 700;
       padding: 2px 8px;
       border-radius: 6px;
     }
+    .mini-tag.c0 { background: #fce7f3; color: #be185d; }
+    .mini-tag.c1 { background: #ede9fe; color: #6d28d9; }
+    .mini-tag.c2 { background: #ccfbf1; color: #0f766e; }
+    .mini-tag.c3 { background: #ffedd5; color: #c2410c; }
     pre {
-      background: var(--card-2);
-      border: 1px solid #1f2530;
+      background: var(--code-bg);
+      border: 1px solid #fbcfe8;
       padding: 10px;
       border-radius: 8px;
       overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
+      color: var(--text-code);
+      font-weight: 600;
       margin: 8px 0 10px;
       cursor: pointer;
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .btn-pin { background: var(--pin); }
-    .btn-del { background: var(--danger); }
+    .btn-copy {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      box-shadow: none;
+    }
+    .btn-pin {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      box-shadow: none;
+    }
+    .btn-del {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      box-shadow: none;
+    }
     .toast {
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--ok);
-      color: #fff;
+      background: linear-gradient(135deg, #16a34a, #0d9488);
+      color: #ffffff;
       padding: 10px 16px;
-      border-radius: 8px;
+      border-radius: 10px;
       display: none;
       z-index: 99;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.25);
     }
   </style>
 </head>
@@ -148,8 +210,8 @@
   <button onclick="addCmd()">Lưu lệnh vào máy</button>
 
   <div class="row">
-    <button onclick="exportJson()">Sao lưu (.json)</button>
-    <button onclick="document.getElementById('importFile').click()">Khôi phục (.json)</button>
+    <button class="btn-backup" onclick="exportJson()">Sao lưu (.json)</button>
+    <button class="btn-restore" onclick="document.getElementById('importFile').click()">Khôi phục (.json)</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)" />
   </div>
 
@@ -366,17 +428,17 @@
       listEl.innerHTML = filtered.map((x, idx) => `
         <div class="card ${x.pinned ? "pinned" : ""}">
           <div class="card-top">
-            <strong>${escapeHtml(x.title)}</strong>
+            <strong class="cmd-title">${escapeHtml(x.title)}</strong>
             ${x.pinned ? `<span class="badge-pin">📌 Đã ghim</span>` : ""}
           </div>
           ${(x.tags && x.tags.length) ? `
             <div class="card-tags">
-              ${x.tags.map(t => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join("")}
+              ${x.tags.map((t, ti) => `<span class="mini-tag c${ti % 4}">#${escapeHtml(t)}</span>`).join("")}
             </div>
           ` : ""}
           <pre class="copy-target" data-idx="${idx}">${escapeHtml(x.cmd)}</pre>
           <div class="row">
-            <button class="copy-btn" data-idx="${idx}">Chép nhanh</button>
+            <button class="copy-btn btn-copy" data-idx="${idx}">Chép nhanh</button>
             <button class="btn-pin" onclick="togglePin(${x.id})">${x.pinned ? "Bỏ ghim" : "Ghim"}</button>
             <button class="btn-del" onclick="delCmd(${x.id})">Xóa</button>
           </div>
